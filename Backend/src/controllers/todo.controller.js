@@ -75,3 +75,29 @@ export async function deleteTodos(req, res) {
         })
     }
 }
+
+export async function updateTodos(req, res) {
+    try {
+        const { title, description } = req.body
+        const todo = await todoModel.findByIdAndUpdate(req.params.id, { title, description }, {new: true})
+
+        if (!todo) {
+            return res.status(401).json({
+                success: false,
+                message: 'invalid user'
+            })
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Todos Updates successfully',
+            todo
+        })
+
+    } catch (error) {
+        return res.status(401).json({
+            success: false,
+            message: 'update failed'
+        })
+    }
+}

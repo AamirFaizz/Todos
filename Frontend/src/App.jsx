@@ -6,6 +6,8 @@ const App = () => {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [todos, setTodos] = useState([])
+  const [editId, setEditId] = useState(null)
+
 
   async function fetchTodos() {
     try {
@@ -37,11 +39,40 @@ const App = () => {
     }
   }
 
+  async function handleEdit(todos) {
+    try {
+      setEditId(todos._id)
+      setTitle(todos.title)
+      setDescription(todos.description)
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async function handleUpdate(e) {
+    e.preventDefault()
+
+    try {
+      await axios.patch(`/todo/updatetodo/${editId}`, {
+        title,
+        description
+      })
+
+      fetchTodos()
+      setTitle('')
+      setDescription('')
+      setEditId(null)
+
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
   return (
     <section className='flex flex-col md:flex-row justify-between md:h-screen'>
 
       <div className='bg-amber-400 md:w-[35%] md:p-15 p-8 flex flex-col justify-center'>
-        <form className='bg-amber-800 h-full justify-center flex flex-col rounded-lg md:p-8 p-5 gap-8' onSubmit={handleSubmit}>
+        <form className='bg-amber-800 h-full justify-center flex flex-col rounded-lg md:p-8 p-5 gap-8' onSubmit={editId ? handleUpdate : handleSubmit}>
 
           <h1 className='text-4xl font-bold text-white'>Todo Application</h1>
 
@@ -59,7 +90,7 @@ const App = () => {
               <span className="text-white text-lg">Task complete</span>
             </label>
 
-            <button className='bg-[#16A34A] px-7 py-4 text-lg outline-none rounded-full text-white font-medium cursor-pointer active:scale-95'>Submit</button>
+            <button className='bg-[#16A34A] px-7 py-4 text-lg outline-none rounded-full text-white font-medium cursor-pointer active:scale-95' type='submit'>{editId ? 'Update Todo' : 'Submit'}</button>
 
           </div>
         </form>
@@ -72,7 +103,13 @@ const App = () => {
               <h1 className='text-2xl font-bold capitalize text-amber-800'>{t.title}</h1>
               <p className='text-gray-700'>{t.description}</p>
             </div>
-            <button className='bg-[#DC2626] px-4 py-2 rounded-full text-white cursor-pointer mt-3 md:mt-0' onClick={() => handleDelete(t._id)}>Delete</button>
+
+            <div className='flex gap-5'>
+              <button className='bg-green-600 px-6 py-2 rounded-full text-white cursor-pointer mt-3 md:mt-0 ' onClick={() => handleEdit(t)}>Edit
+              </button>
+
+              <button className='bg-[#DC2626] px-4 py-2 rounded-full text-white cursor-pointer mt-3 md:mt-0' onClick={() => handleDelete(t._id)}>Delete</button>
+            </div>
           </div>
         ))}
       </div>
