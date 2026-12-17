@@ -79,7 +79,8 @@ export async function deleteTodos(req, res) {
 export async function updateTodos(req, res) {
     try {
         const { title, description } = req.body
-        const todo = await todoModel.findByIdAndUpdate(req.params.id, { title, description }, {new: true})
+        const todo = await todoModel.findByIdAndUpdate(req.params.id, { title, description },
+            { returnDocument: 'after' })
 
         if (!todo) {
             return res.status(401).json({
