@@ -10,13 +10,14 @@ const app = express()
 app.use(express.json())
 app.use(morgan('dev'))
 
-const publicDir = path(express.static(path.join(import.meta.dirname, '../public')))
+const publicDir = path.join(import.meta.dirname, '../public')
 
+app.use(express.static(publicDir))
 app.use(cors())
 app.use('/todo', TodoRoutes)
 
 app.use('/{*any}', (req, res) => {
-    res.sendFile(path.join(__dirname, '../public/index.html'))
+    res.sendFile(path.join(publicDir, 'index.html'))
 })
 
 export default app
